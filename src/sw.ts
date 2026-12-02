@@ -1,9 +1,9 @@
 import { registerRoute } from "workbox-routing";
-import { CacheFirst, NetworkFirst } from "workbox-strategies";
+import { NetworkFirst } from "workbox-strategies";
 import { CacheableResponsePlugin } from "workbox-cacheable-response";
 import { ExpirationPlugin } from "workbox-expiration";
 
-const MEDIA_CACHE = "travelapp-media-v1";
+const MEDIA_CACHE = "travelapp-media-v2";
 const PAGES_CACHE = "travelapp-pages-v1";
 const ASSETS_CACHE = "travelapp-assets-v1";
 const LEGACY_CACHES = new Set(["pages", "assets", "images"]);
@@ -74,13 +74,21 @@ registerRoute(
   }),
 );
 
-// Cache media only; media can safely survive application deploys.
 registerRoute(
   ({ request }) =>
     request.destination === "image" || request.destination === "font",
-  new CacheFirst({
+  new NetworkFirst({
     cacheName: MEDIA_CACHE,
+    fetchOptions: { cache: "no-cache" },
     plugins: [
+      {
+        async fetchDidSucceed({ response }) {
+          if (response.status >= 500) {
+            throw new Error(`Media server returned ${response.status}`);
+          }
+          return response;
+        },
+      },
       new CacheableResponsePlugin({
         statuses: [200],
       }),

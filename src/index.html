@@ -1,14 +1,24 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="motion-safe:scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="text-scale" content="scale" />
     <meta name="Description" content="page-transitions-travelapp" />
     <title>page-transitions-travelapp</title>
-    <link rel="preconnect" href="https://unpkg.com/" />
-    <link rel="preload" href="/assets/header1.webp" as="image" />
-    <link rel="preload" href="/assets/header2.webp" as="image" />
-    <link rel="preload" href="/assets/header3.webp" as="image" />
+    <script>
+      const headerImages = {
+        "/place": "/assets/header2.webp",
+        "/group": "/assets/header3.webp",
+      };
+      const headerPreload = document.createElement("link");
+      headerPreload.rel = "preload";
+      headerPreload.as = "image";
+      headerPreload.fetchPriority = "high";
+      headerPreload.href =
+        headerImages[location.pathname] || "/assets/header1.webp";
+      document.head.append(headerPreload);
+    </script>
     <link
       rel="preload"
       href="/assets/josefinsans.woff2"
@@ -29,7 +39,21 @@
     <meta name="theme-color" content="#24272d" />
 
     <script type="module">
+      import DOMPurify from "dompurify";
       import { hydro } from "hydro-js";
+
+      if (window.trustedTypes) {
+        window.trustedTypes.createPolicy("default", {
+          createHTML: (html) =>
+            html === "<template>"
+              ? html
+              : DOMPurify.sanitize(html, { RETURN_TRUSTED_TYPE: false }),
+          createScriptURL: (url) => {
+            if (url !== "/sw.js") throw new TypeError("Untrusted script URL");
+            return url;
+          },
+        });
+      }
 
       if (navigator.serviceWorker && process.env.NODE_ENV === "production") {
         let refreshing = false;
@@ -81,7 +105,7 @@
   </head>
   <body>
     <header>
-      <div class="absolute top-0 h-[18.75rem] w-screen overflow-hidden">
+      <div class="absolute top-0 h-[18.75rem] w-full overflow-hidden">
         <div class="header-img" ontransitionend="transitionend"></div>
       </div>
       <div class="nav-wrapper">
@@ -97,25 +121,31 @@
               <a href="/group"> {{person.firstname}}'s Group Trips </a>
             </li>
           </ul>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="28"
-            height="28"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            class="absolute right-0 top-2 cursor-pointer"
+          <button
+            type="button"
+            class="absolute right-0 top-0 flex h-11 w-11 cursor-pointer items-center justify-center"
+            aria-label="Menu"
+            aria-expanded="false"
+            aria-controls="site-menu"
             onclick="toggleMenu"
+            disabled
           >
-            <g fill="white">
-              <g>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <g fill="white">
                 <circle cx="3" cy="12" r="3" class="first"></circle>
                 <circle cx="12" cy="12" r="3" class="middle"></circle>
                 <circle cx="21" cy="12" r="3" class="last"></circle>
               </g>
-            </g>
-          </svg>
+            </svg>
+          </button>
 
-          <div class="menudrawer hide-menu">
+          <div id="site-menu" class="menudrawer hide-menu" inert>
             <a href="/" class="start-invisible">{{person.firstname}}'s Home</a
             ><br />
             <a href="/place" class="start-invisible"
@@ -126,30 +156,38 @@
             >
           </div>
 
-          <div
+          <button
+            type="button"
             class="profile-photo profile-0"
             onclick="selectProfile"
             data-pos="0"
+            aria-label="Select Sophia Gonzalez"
+            aria-pressed="true"
+            disabled
           >
-            <div class="online"></div>
+            <span class="online"></span>
             <picture>
               <img
                 loading="lazy"
                 src="/assets/profile2-preview.webp"
                 data-src="/assets/profile2.webp"
                 alt=""
-                data-alt="{{person.fullname}}"
+                data-alt="Sophia Gonzalez"
                 width="200"
                 height="200"
               />
             </picture>
-          </div>
-          <div
+          </button>
+          <button
+            type="button"
             class="profile-photo-secondary profile-1"
             onclick="selectProfile"
             data-pos="1"
+            aria-label="Select Ben Allen"
+            aria-pressed="false"
+            disabled
           >
-            <div class="online"></div>
+            <span class="online"></span>
             <picture>
               <img
                 loading="lazy"
@@ -161,13 +199,17 @@
                 height="50"
               />
             </picture>
-          </div>
-          <div
+          </button>
+          <button
+            type="button"
             class="profile-photo-secondary profile-2"
             onclick="selectProfile"
             data-pos="2"
+            aria-label="Select Jill Fernandez"
+            aria-pressed="false"
+            disabled
           >
-            <div class="online"></div>
+            <span class="online"></span>
             <picture>
               <img
                 loading="lazy"
@@ -179,13 +221,17 @@
                 height="50"
               />
             </picture>
-          </div>
-          <div
+          </button>
+          <button
+            type="button"
             class="profile-photo-secondary profile-3"
             onclick="selectProfile"
             data-pos="3"
+            aria-label="Select Cynthia Obel"
+            aria-pressed="false"
+            disabled
           >
-            <div class="online"></div>
+            <span class="online"></span>
             <picture>
               <img
                 loading="lazy"
@@ -197,14 +243,26 @@
                 height="50"
               />
             </picture>
-          </div>
-          <button onclick="toggle" class="follow">
+          </button>
+          <button
+            type="button"
+            onclick="toggle"
+            class="follow"
+            aria-pressed="false"
+          >
             <span>Follow</span>
           </button>
-          <h1 class="profile-name">
+          <p class="profile-name">
             <span class="start-invisible">{{person.fullname}}</span>
-          </h1>
-          <div class="side-icon">
+          </p>
+          <button
+            type="button"
+            class="side-icon"
+            aria-label="Save place"
+            aria-pressed="false"
+            onclick="savePlace"
+            disabled
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="22"
@@ -218,7 +276,7 @@
                 ></path>
               </g>
             </svg>
-          </div>
+          </button>
           <div class="save-info">Saved!</div>
           <div class="hidden sm:block">
             <p class="map-pin">
@@ -319,11 +377,11 @@
         height="18"
         viewBox="0 0 24 24"
         class="plus"
+        aria-hidden="true"
         style="
           transform-origin: 50% 50% 0px;
           transform: matrix(1, 0, 0, 1, 0, 0);
         "
-        onclick="addPlace"
       >
         <g fill="currentColor">
           <g>

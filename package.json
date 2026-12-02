@@ -7,6 +7,7 @@
     "preview": "npm run build && npm run serve"
   },
   "dependencies": {
+    "dompurify": "^3.5.1",
     "gsap": "^3.15.1",
     "hydro-js": "^1.10.3",
     "progressive-picture": "^3.2.3",

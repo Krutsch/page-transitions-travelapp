@@ -12,7 +12,7 @@ function addAnimation() {
       transformOrigin: "50% 50%",
       ease: Expo.easeOut,
     },
-    "start"
+    "start",
   );
   tl.to(
     ".line2",
@@ -24,7 +24,7 @@ function addAnimation() {
       transformOrigin: "50% 100%",
       ease: Expo.easeOut,
     },
-    "start"
+    "start",
   );
   tl.to(
     ".line1",
@@ -36,7 +36,7 @@ function addAnimation() {
       transformOrigin: "50% 100%",
       ease: Expo.easeOut,
     },
-    "start"
+    "start",
   );
   tl.fromTo(
     ".save-info",
@@ -48,7 +48,7 @@ function addAnimation() {
       autoAlpha: 1,
       ease: Sine.easeOut,
     },
-    "start"
+    "start",
   );
   tl.to(
     ".save-info",
@@ -57,7 +57,7 @@ function addAnimation() {
       autoAlpha: 0,
       ease: Expo.easeIn,
     },
-    "start+=1"
+    "start+=1",
   );
   return tl;
 }
@@ -72,7 +72,7 @@ function removeAnimation() {
       transformOrigin: "50% 50%",
       ease: Expo.easeOut,
     },
-    "begin"
+    "begin",
   );
   tl.to(
     ".line2",
@@ -84,7 +84,7 @@ function removeAnimation() {
       transformOrigin: "50% 100%",
       ease: Expo.easeOut,
     },
-    "begin"
+    "begin",
   );
   tl.to(
     ".line1",
@@ -96,13 +96,19 @@ function removeAnimation() {
       transformOrigin: "50% 100%",
       ease: Back.easeOut,
     },
-    "begin"
+    "begin",
   );
   tl.timeScale(1.2);
   return tl;
 }
 
 export function openMenu() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    TweenMax.set(".first", { x: 18 });
+    TweenMax.set(".last", { x: -18 });
+    TweenMax.set(".first, .middle, .last", { fill: "#7eebe6" });
+    return;
+  }
   TweenMax.to(".first", 0.2, {
     x: 18,
     ease: Sine.easeOut,
@@ -119,10 +125,15 @@ export function openMenu() {
       ease: Sine.easeOut,
     },
     //@ts-ignore
-    0.04
+    0.04,
   );
 }
 export function closeMenu() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    TweenMax.set(".first, .last", { x: 0 });
+    TweenMax.set(".first, .middle, .last", { fill: "#fff" });
+    return;
+  }
   TweenMax.to(".first", 0.2, {
     x: 0,
     ease: Sine.easeIn,
@@ -137,6 +148,23 @@ export function closeMenu() {
 }
 
 export function addPlace() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    saved = !saved;
+    TweenMax.set(".plus", { rotation: saved ? -360 : 0 });
+    TweenMax.set(".line2", {
+      scaleY: saved ? 0.5 : 1,
+      x: saved ? -2 : 0,
+      rotation: saved ? -45 : 0,
+      transformOrigin: "50% 100%",
+    });
+    TweenMax.set(".line1", {
+      scaleX: saved ? 3 : 1,
+      x: saved ? 7 : 0,
+      rotation: saved ? -50 : 0,
+      transformOrigin: "50% 100%",
+    });
+    return;
+  }
   if (!saved) {
     addAnimation();
     saved = true;

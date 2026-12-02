@@ -1,15 +1,36 @@
 import { observe } from "progressive-picture";
 import { setReactivity, $, $$, hydro } from "hydro-js";
-import { openMenu, closeMenu } from "./animation.js";
+import { addPlace, openMenu, closeMenu } from "./animation.js";
 
 observe();
 
 const headerImg = $(".header-img")!;
 const followElem = $(".follow")!;
 const span = $(".follow span")!;
-const menuDrawer = $(".menudrawer")!;
+const menuDrawer = $(".menudrawer") as HTMLElement;
+const menuButton = $("[aria-controls='site-menu']") as HTMLButtonElement;
 
 let isOpen = false;
+
+function setMenuOpen(open: boolean) {
+  isOpen = open;
+  menuDrawer.classList.toggle("hide-menu", !open);
+  menuDrawer.inert = !open;
+  menuButton.setAttribute("aria-expanded", String(open));
+  if (open) openMenu();
+  else closeMenu();
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && isOpen) {
+    setMenuOpen(false);
+    menuButton.focus();
+  }
+});
+
+addEventListener("beforeRouting", () => {
+  if (isOpen) setMenuOpen(false);
+});
 
 const canBindReactiveDOM = () => Boolean(hydro.person && hydro.persons);
 const scheduleBindings = () =>
@@ -24,6 +45,7 @@ function setBindings() {
     toggle() {
       followElem.classList.toggle("active-follow");
       const willFollow = span.textContent === "Follow";
+      followElem.setAttribute("aria-pressed", String(willFollow));
       if (willFollow) {
         span.textContent = "✔ Following";
         hydro.person.followers += 1;
@@ -33,39 +55,40 @@ function setBindings() {
       }
     },
     toggleMenu() {
-      menuDrawer.classList.toggle("hide-menu");
-      if (isOpen) {
-        isOpen = false;
-        closeMenu();
-      } else {
-        isOpen = true;
-        openMenu();
-      }
+      setMenuOpen(!isOpen);
+    },
+    savePlace({ currentTarget }: Event) {
+      const button = currentTarget as HTMLButtonElement;
+      addPlace();
+      button.setAttribute(
+        "aria-pressed",
+        String(button.getAttribute("aria-pressed") !== "true"),
+      );
     },
     transitionend() {
       headerImg.classList.remove("header-img-transition");
     },
-    selectProfile({ target }: any) {
+    selectProfile({ currentTarget }: Event) {
       if (location.pathname !== "/group") return;
 
-      const div =
-        target.parentNode.localName === "div"
-          ? target.parentNode
-          : target.closest("div");
-      const profileDiv = $(".profile-photo") as HTMLDivElement;
+      const div = currentTarget as HTMLButtonElement;
+      const profileDiv = $(".profile-photo") as HTMLButtonElement;
 
       const index = Number(div.dataset.pos);
-      const pIdx = [...div.classList.values()]
-        .filter((className) => /profile-\d/.test(className))
-        .pop()
-        .split("profile-")
-        .pop();
+      const profileClass = [...div.classList.values()].find((className) =>
+        /^profile-\d+$/.test(className),
+      );
+      if (!profileClass) return;
+      const pIdx = Number(profileClass.slice("profile-".length));
 
       const newPerson = { ...hydro.persons[pIdx] };
       hydro.person.fullname = newPerson.fullname;
       hydro.person.firstname = newPerson.firstname;
       hydro.person.followers = newPerson.followers;
       hydro.person.following = newPerson.following;
+
+      profileDiv.setAttribute("aria-pressed", "false");
+      div.setAttribute("aria-pressed", "true");
 
       profileDiv.classList.remove("profile-photo");
       profileDiv.classList.add("profile-photo-secondary");
@@ -80,6 +103,7 @@ function setBindings() {
       div.dataset.pos = "0";
     },
   });
+  menuButton.disabled = false;
 }
 
 const startInvisible = "start-invisible";
