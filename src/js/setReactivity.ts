@@ -1,14 +1,30 @@
 import { observe } from "progressive-picture";
-import { setReactivity, $, $$, hydro } from "hydro-js";
-import { addPlace, openMenu, closeMenu } from "./animation.js";
+import {
+  setReactivity,
+  $,
+  $$,
+  getValue,
+  hydro,
+  observe as observeReactive,
+  reactive,
+} from "hydro-js";
+import { showPlaceSaved, openMenu, closeMenu } from "./animation.js";
 
 observe();
 
 const headerImg = $(".header-img")!;
 const followElem = $(".follow")!;
-const span = $(".follow span")!;
+const followLabel = $(".follow span")!;
 const menuDrawer = $(".menudrawer") as HTMLElement;
 const menuButton = $("[aria-controls='site-menu']") as HTMLButtonElement;
+const profileIndex = reactive(0);
+const followedProfiles = reactive<Record<number, boolean>>({});
+
+hydro.placeSaved = false;
+hydro.observe("placeSaved", (saved: boolean) => {
+  $(".side-icon")!.setAttribute("aria-pressed", String(saved));
+  showPlaceSaved(saved);
+});
 
 let isOpen = false;
 
@@ -33,37 +49,44 @@ addEventListener("beforeRouting", () => {
 });
 
 const canBindReactiveDOM = () => Boolean(hydro.person && hydro.persons);
-const scheduleBindings = () =>
-  canBindReactiveDOM()
-    ? setBindings()
-    : requestAnimationFrame(scheduleBindings);
+const scheduleBindings = () => {
+  if (!canBindReactiveDOM()) {
+    requestAnimationFrame(scheduleBindings);
+    return;
+  }
+  setBindings();
+  syncSelectedProfile();
+  observeReactive(profileIndex, syncSelectedProfile);
+  observeReactive(followedProfiles, syncSelectedProfile);
+};
 
 scheduleBindings();
+
+function syncSelectedProfile() {
+  const index = getValue(profileIndex);
+  const person = hydro.persons[index];
+  const isFollowing = getValue(followedProfiles)[index] === true;
+
+  Object.assign(hydro.person, person, {
+    followers: person.followers + Number(isFollowing),
+  });
+  followElem.classList.toggle("active-follow", isFollowing);
+  followElem.setAttribute("aria-pressed", String(isFollowing));
+  followLabel.textContent = isFollowing ? "✔ Following" : "Follow";
+}
 
 function setBindings() {
   setReactivity(document.body, {
     toggle() {
-      followElem.classList.toggle("active-follow");
-      const willFollow = span.textContent === "Follow";
-      followElem.setAttribute("aria-pressed", String(willFollow));
-      if (willFollow) {
-        span.textContent = "✔ Following";
-        hydro.person.followers += 1;
-      } else {
-        span.textContent = "Follow";
-        hydro.person.followers -= 1;
-      }
+      const index = getValue(profileIndex);
+      const profiles = getValue(followedProfiles);
+      followedProfiles({ ...profiles, [index]: !profiles[index] });
     },
     toggleMenu() {
       setMenuOpen(!isOpen);
     },
-    savePlace({ currentTarget }: Event) {
-      const button = currentTarget as HTMLButtonElement;
-      addPlace();
-      button.setAttribute(
-        "aria-pressed",
-        String(button.getAttribute("aria-pressed") !== "true"),
-      );
+    savePlace() {
+      hydro.placeSaved = !hydro.placeSaved;
     },
     transitionend() {
       headerImg.classList.remove("header-img-transition");
@@ -79,13 +102,7 @@ function setBindings() {
         /^profile-\d+$/.test(className),
       );
       if (!profileClass) return;
-      const pIdx = Number(profileClass.slice("profile-".length));
-
-      const newPerson = { ...hydro.persons[pIdx] };
-      hydro.person.fullname = newPerson.fullname;
-      hydro.person.firstname = newPerson.firstname;
-      hydro.person.followers = newPerson.followers;
-      hydro.person.following = newPerson.following;
+      profileIndex(Number(profileClass.slice("profile-".length)));
 
       profileDiv.setAttribute("aria-pressed", "false");
       div.setAttribute("aria-pressed", "true");

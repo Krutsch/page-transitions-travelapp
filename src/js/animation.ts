@@ -1,6 +1,5 @@
-import { TimelineMax, Expo, Sine, Back, TweenMax } from "gsap";
+import { gsap, TimelineMax, Expo, Sine, Back, TweenMax } from "gsap";
 
-let saved = false;
 function addAnimation() {
   const tl = new TimelineMax();
   tl.add("start");
@@ -147,9 +146,10 @@ export function closeMenu() {
   });
 }
 
-export function addPlace() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    saved = !saved;
+export function showPlaceSaved(saved: boolean, animate = true) {
+  gsap.killTweensOf(".plus, .line1, .line2, .save-info");
+  gsap.set(".save-info", { autoAlpha: 0 });
+  if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     TweenMax.set(".plus", { rotation: saved ? -360 : 0 });
     TweenMax.set(".line2", {
       scaleY: saved ? 0.5 : 1,
@@ -165,11 +165,6 @@ export function addPlace() {
     });
     return;
   }
-  if (!saved) {
-    addAnimation();
-    saved = true;
-  } else {
-    removeAnimation();
-    saved = false;
-  }
+  if (saved) addAnimation();
+  else removeAnimation();
 }

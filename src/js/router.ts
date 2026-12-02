@@ -1,5 +1,6 @@
 import Router from "router-dom";
 import { $$, $, render, hydro } from "hydro-js";
+import { showPlaceSaved } from "./animation.js";
 
 const mailIcon = ($("#mailIcon") as HTMLTemplateElement).content.cloneNode(
   true,
@@ -24,9 +25,6 @@ new Router(
         return hideOrShow(true);
       },
       beforeEnter() {
-        if (hydro.person?.fullname) {
-          $(".profile-name")!.textContent = hydro.person.fullname;
-        }
         setCurrentRoute("/", "Home");
         render(mailIcon, ".side-icon svg");
       },
@@ -44,11 +42,8 @@ new Router(
         return hideOrShow(true);
       },
       beforeEnter() {
-        if (hydro.person?.fullname) {
-          $(".profile-name")!.textContent = hydro.person.fullname;
-        }
         setCurrentRoute("/place", "Honolulu");
-        render(plusIcon, ".side-icon svg");
+        renderSaveIcon();
       },
       afterEnter() {
         $("header")!.className = "place";
@@ -67,9 +62,8 @@ new Router(
         return hideOrShow(true);
       },
       beforeEnter() {
-        $(".profile-name")!.textContent = "Honolulu";
         setCurrentRoute("/group", "Group Trip to Hawaii");
-        render(plusIcon, ".side-icon svg");
+        renderSaveIcon();
       },
       afterEnter() {
         $("header")!.className = "group";
@@ -97,6 +91,11 @@ function setCurrentRoute(path: string, title: string) {
     if (current) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
+}
+
+function renderSaveIcon() {
+  render(plusIcon, ".side-icon svg", false);
+  showPlaceSaved(Boolean(hydro.placeSaved), false);
 }
 
 function setRouteControls(group: boolean, canSave: boolean) {
