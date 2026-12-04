@@ -1,4 +1,4 @@
-import advancedPreset from "cssnano-preset-advanced";
+import advancedPreset from "cssnano/presets/advanced";
 import { Config } from "postcss-load-config";
 
 const isProduction = process.env.NODE_ENV === "production";
