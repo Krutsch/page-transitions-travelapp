@@ -21,7 +21,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.11",
-    "cssnano": "^10.0.1",
+    "cssnano": "^10.0.2",
     "cssnano-preset-advanced": "^10.0.0",
     "html-bundle": "^6.7.2",
     "node-json-minify": "^3.0.0",
