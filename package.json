@@ -23,7 +23,7 @@
     "@types/node": "^26.6.12",
     "cssnano": "^10.1.1",
     "cssnano-preset-advanced": "^10.0.0",
-    "html-bundle": "^6.7.2",
+    "html-bundle": "^6.8.0",
     "node-json-minify": "^3.0.0",
     "parse5": "^8.1.1",
     "postcss": "^8.5.34",
